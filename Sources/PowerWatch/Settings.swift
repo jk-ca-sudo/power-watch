@@ -94,13 +94,30 @@ enum MenuBarMode: String, Codable, CaseIterable, Identifiable {
     var id: String { rawValue }
     var label: String {
         switch self {
-        case .input: return "Adapter input (W)"
-        case .system: return "System load (W)"
-        case .battery: return "Battery flow (W)"
-        case .inputAndSystem: return "Input and load (W)"
-        case .percentOfAdapter: return "Share of adapter (%)"
+        case .input: return "Adapter input"
+        case .system: return "System load"
+        case .battery: return "Battery flow"
+        case .inputAndSystem: return "Input and load"
+        case .percentOfAdapter: return "Share of adapter"
         }
     }
+    var example: String {
+        switch self {
+        case .input: return "54W"
+        case .system: return "47W"
+        case .battery: return "+7W"
+        case .inputAndSystem: return "54W › 47W"
+        case .percentOfAdapter: return "39%"
+        }
+    }
+}
+
+enum Density: String, Codable, CaseIterable, Identifiable {
+    case compact, normal, comfortable
+    var id: String { rawValue }
+    var label: String { rawValue.capitalized }
+    var scale: CGFloat { self == .compact ? 0.88 : self == .normal ? 1.0 : 1.18 }
+    var menuBarPoints: CGFloat { self == .compact ? 11 : self == .normal ? 12 : 13.5 }
 }
 
 struct SettingsData: Codable, Equatable {
@@ -117,6 +134,30 @@ struct SettingsData: Codable, Equatable {
     var forceVolume = false
     var forceVolumeLevel = 60.0
     var historyMinutes = 5.0
+    var density = Density.normal
+
+    init() {}
+
+    /// Tolerant decoding: settings saved by an older version keep working when a field is added.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        func get<T: Decodable>(_ k: CodingKeys, _ fallback: T) -> T { (try? c.decodeIfPresent(T.self, forKey: k)) ?? fallback }
+        let d = SettingsData()
+        refreshInterval = get(.refreshInterval, d.refreshInterval)
+        menuBarMode = get(.menuBarMode, d.menuBarMode)
+        rules = get(.rules, d.rules)
+        alarmSound = get(.alarmSound, d.alarmSound)
+        notifySound = get(.notifySound, d.notifySound)
+        alarmRepeatSeconds = get(.alarmRepeatSeconds, d.alarmRepeatSeconds)
+        speakAlarms = get(.speakAlarms, d.speakAlarms)
+        showOverlay = get(.showOverlay, d.showOverlay)
+        sendNotifications = get(.sendNotifications, d.sendNotifications)
+        renotifyMinutes = get(.renotifyMinutes, d.renotifyMinutes)
+        forceVolume = get(.forceVolume, d.forceVolume)
+        forceVolumeLevel = get(.forceVolumeLevel, d.forceVolumeLevel)
+        historyMinutes = get(.historyMinutes, d.historyMinutes)
+        density = get(.density, d.density)
+    }
 
     func rule(_ id: RuleID) -> RuleConfig { rules[id.rawValue] ?? RuleInfo.info(id).defaults }
 }
@@ -124,6 +165,9 @@ struct SettingsData: Codable, Equatable {
 final class Settings: ObservableObject {
     static let key = "settings.v1"
     @Published var data: SettingsData { didSet { if data != oldValue { save() } } }
+
+    /// False for previews, so drawing test images never overwrites the owner's choices.
+    var persist = true
 
     init() {
         if let raw = UserDefaults.standard.data(forKey: Settings.key),
@@ -135,6 +179,7 @@ final class Settings: ObservableObject {
     }
 
     private func save() {
+        guard persist else { return }
         if let raw = try? JSONEncoder().encode(data) { UserDefaults.standard.set(raw, forKey: Settings.key) }
     }
 

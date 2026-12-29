@@ -102,6 +102,7 @@ import SwiftUI
 /// Draws the dashboard and the alarm banner to PNG files for a look without opening the app (`--render <folder>`).
 @MainActor func renderPreviews(to dir: String) {
     let settings = Settings()
+    settings.persist = false
     let monitor = Monitor(settings: settings)
     for _ in 0..<12 { monitor.tick(); Thread.sleep(forTimeInterval: 0.25) }
     func save<V: View>(_ v: V, _ name: String) {
@@ -112,10 +113,15 @@ import SwiftUI
         try? png.write(to: URL(fileURLWithPath: dir).appendingPathComponent(name))
         print("wrote \(name)")
     }
-    save(DashboardView(monitor: monitor, openSettings: {}, quit: {}), "dashboard.png")
-    save(VStack(alignment: .leading, spacing: 10) { ForEach(RuleInfo.all, id: \.id) { RuleRow(info: $0, settings: settings) } }.padding(16).frame(width: 620), "rules.png")
+    for d in Density.allCases {
+        settings.data.density = d
+        for tab in Tab.allCases where d == .normal || tab == .now || tab == .alerts {
+            save(RootView(monitor: monitor, settings: settings, quit: {}, tab: tab, flat: true), "\(tab.rawValue)-\(d.rawValue).png")
+        }
+    }
+    settings.data.density = .normal
     monitor.runDrill(seconds: 60)
     for _ in 0..<28 { monitor.tick(); Thread.sleep(forTimeInterval: 0.25) }
-    save(DashboardView(monitor: monitor, openSettings: {}, quit: {}), "dashboard-alarm.png")
+    save(RootView(monitor: monitor, settings: settings, quit: {}, tab: .now, flat: true), "now-alarm.png")
     save(OverlayView(monitor: monitor), "banner.png")
 }
