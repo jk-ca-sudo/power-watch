@@ -1,0 +1,23 @@
+POWER WATCH
+
+Shows, once a second, the watts coming from your charger, the watts your Mac is using,
+and the watts going into or out of the battery. Sounds an alarm if the battery drains
+while plugged in.
+
+Needs macOS 14 or newer. Made for Apple silicon MacBooks. On an Intel Mac it opens but
+may show slower readings.
+
+INSTALL
+1. Drag Power Watch into the Applications folder.
+2. Open it. macOS will say it cannot verify the developer. Click Done.
+3. Open System Settings > Privacy & Security, scroll down, and click "Open Anyway"
+   next to Power Watch. Confirm with your password or Touch ID. You do this once.
+4. Allow notifications when asked.
+
+A power plug and a watt number appear in the menu bar. Click it for the dashboard.
+Settings > General has "Open at login". Settings > Test has a drill that shows the alarm.
+
+If your charger is a large one (for example 140 W), enter its rating under
+Settings > General > Connected adapter. macOS often reports less than the charger can give.
+
+Power Watch only reads sensors. It changes nothing on your Mac and sends nothing anywhere.

@@ -1,0 +1,27 @@
+# Power Watch
+
+Menu bar app for MacBooks (built and tested on a MacBook Pro M5 Max). Shows, once a second, the watts coming in from the
+adapter, the watts the Mac is using, and the watts going into or out of the battery. Sounds an
+alarm when the battery drains while plugged in.
+
+- Build and test: `./build.sh` (runs the self-test). Install and start: `./build.sh --install`.
+- Package for sharing: `./package.sh` makes `dist/PowerWatch-<version>.dmg` (universal, ad-hoc signed, not notarized; see `INSTALL.txt`).
+- Installed copy: `/Applications/Power Watch.app`. Settings live in the `local.powerwatch` defaults.
+- Event log: `~/Library/Logs/PowerWatch/events.log`.
+
+## Where the numbers come from
+
+The System Management Controller, read directly (no admin rights): `PDTR` adapter input,
+`PSTR` system load, `B0AP` battery power, `VD0R`/`ID0R` input volts and amps, `BUIC` charge,
+`B0AT` battery temperature. The usual AppleSmartBattery values refresh only every 20 to 30
+seconds, which is why other tools lag.
+
+macOS reports only the wattage of the power contract in force. A 140 W charger steps down to
+94 W (20 V) when the Mac needs little. Power Watch remembers the highest wattage each charger
+has shown; a rating can also be entered in Settings or with `--set-adapter-rating 140`.
+
+## Command line (binary inside the app)
+
+`--sample N` print N readings · `--probe` raw sensor values · `--selftest` · `--drill` start with
+a 25 s simulated drain · `--silent` no sound · `--settings` open Settings · `--login-item on|off` ·
+`--render DIR` draw the dashboard and banner to PNG files.
