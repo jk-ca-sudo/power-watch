@@ -377,6 +377,10 @@ struct NowTab: View {
                     Text("\(Int(s.percent))%" + (s.tempC.map { String(format: "  ·  %.1f °C", $0) } ?? "")).monospacedDigit() }
             }.font(ui.font(11.5))
 
+            if monitor.alerter?.deferringToAIWatch == true {
+                Label("AI Watch is running, so Power Watch stays quiet. AI Watch sounds the alarms.", systemImage: "bell.slash")
+                    .font(ui.font(11.5)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            }
             if !s.live {
                 Label("Live sensors unavailable. Showing the slow system values (about 30 s behind).", systemImage: "exclamationmark.circle")
                     .font(ui.font(11.5)).foregroundStyle(.orange)

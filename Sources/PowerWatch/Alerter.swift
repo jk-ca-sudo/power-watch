@@ -82,6 +82,18 @@ final class Alerter: NSObject, UNUserNotificationCenterDelegate {
     private let speech = AVSpeechSynthesizer()
     private let canNotify = Bundle.main.bundleIdentifier != nil
 
+    /// AI Watch carries every Power Watch alert. When it is running, Power Watch keeps watching
+    /// and logging but stays quiet, so one event never sounds twice.
+    private var quietChecked = Date.distantPast
+    private var quietCached = false
+    var deferringToAIWatch: Bool {
+        if Date().timeIntervalSince(quietChecked) > 5 {
+            quietChecked = Date()
+            quietCached = !NSRunningApplication.runningApplications(withBundleIdentifier: "local.aiwatch").isEmpty
+        }
+        return quietCached
+    }
+
     init(settings: Settings, monitor: Monitor) {
         self.settings = settings
         self.monitor = monitor
@@ -105,7 +117,7 @@ final class Alerter: NSObject, UNUserNotificationCenterDelegate {
             case .fired(let a):
                 EventLog.write("ALERT [\(a.level.rawValue)] \(RuleInfo.info(a.rule).title): \(a.message)")
                 lastNotified[a.rule] = Date()
-                guard !(monitor?.isSnoozed ?? false) else { continue }
+                guard !(monitor?.isSnoozed ?? false), !deferringToAIWatch else { continue }
                 notify(title: RuleInfo.info(a.rule).title, body: a.message, id: a.rule.rawValue)
                 if a.level == .notify {
                     Sounds.play(cfg.notifySound)
@@ -126,7 +138,7 @@ final class Alerter: NSObject, UNUserNotificationCenterDelegate {
     func refresh() {
         guard let monitor else { return }
         let cfg = settings.data
-        let sounding = monitor.soundingAlarms
+        let sounding = deferringToAIWatch ? [] : monitor.soundingAlarms
         if sounding.isEmpty {
             stopAlarm()
         } else {
@@ -143,7 +155,7 @@ final class Alerter: NSObject, UNUserNotificationCenterDelegate {
         if cfg.showOverlay && !sounding.isEmpty { showOverlay() } else { hideOverlay() }
 
         // Remind about long-running notify-level alerts.
-        if cfg.renotifyMinutes > 0, !monitor.isSnoozed {
+        if cfg.renotifyMinutes > 0, !monitor.isSnoozed, !deferringToAIWatch {
             for a in monitor.active where a.level == .notify && a.rule != .unplugged && !monitor.silenced.contains(a.rule) {
                 if let last = lastNotified[a.rule], Date().timeIntervalSince(last) >= cfg.renotifyMinutes * 60 {
                     lastNotified[a.rule] = Date()
