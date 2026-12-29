@@ -107,8 +107,10 @@ import SwiftUI
     let monitor = Monitor(settings: settings)
     // Half a minute of real readings, so the chart has something to show.
     for _ in 0..<60 { monitor.tick(); Thread.sleep(forTimeInterval: 0.5) }
-    func save<V: View>(_ v: V, _ name: String) {
-        let r = ImageRenderer(content: v.background(Color(nsColor: .windowBackgroundColor)))
+    _ = NSApplication.shared
+    func save<V: View>(_ v: V, _ name: String, dark: Bool = false) {
+        NSApp.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
+        let r = ImageRenderer(content: v.background(Color(nsColor: .windowBackgroundColor)).environment(\.colorScheme, dark ? .dark : .light))
         r.scale = 2
         guard let img = r.nsImage, let tiff = img.tiffRepresentation, let rep = NSBitmapImageRep(data: tiff),
               let png = rep.representation(using: .png, properties: [:]) else { print("render failed: \(name)"); return }
@@ -119,11 +121,15 @@ import SwiftUI
         settings.data.density = d
         for tab in Tab.allCases where d == .normal || tab == .now || tab == .alerts {
             save(RootView(monitor: monitor, settings: settings, quit: {}, tab: tab, flat: true), "\(tab.rawValue)-\(d.rawValue).png")
+            if d == .normal {
+                save(RootView(monitor: monitor, settings: settings, quit: {}, tab: tab, flat: true), "\(tab.rawValue)-\(d.rawValue)-dark.png", dark: true)
+            }
         }
     }
     settings.data.density = .normal
     monitor.runDrill(seconds: 60)
     for _ in 0..<26 { monitor.tick(); Thread.sleep(forTimeInterval: 0.5) }
     save(RootView(monitor: monitor, settings: settings, quit: {}, tab: .now, flat: true), "now-alarm.png")
+    save(RootView(monitor: monitor, settings: settings, quit: {}, tab: .now, flat: true), "now-alarm-dark.png", dark: true)
     save(OverlayView(monitor: monitor), "banner.png")
 }
