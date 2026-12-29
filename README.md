@@ -4,6 +4,17 @@ Menu bar app for MacBooks (built and tested on a MacBook Pro M5 Max). Shows, onc
 adapter, the watts the Mac is using, and the watts going into or out of the battery. Sounds an
 alarm when the battery drains while plugged in.
 
+<p>
+  <img src="docs/now.png" width="390" alt="The Now tab: adapter input, system load, battery flow, adapter use and a live chart">
+  <img src="docs/alarm.png" width="390" alt="The Now tab during a drain: battery out 25 W, adapter at 100 percent, two alerts showing">
+</p>
+
+Left: an ordinary moment. Right: the adapter is overwhelmed and the battery is draining (shown here with the built-in drill).
+
+When that happens, this banner takes over the top of the screen and an alarm repeats until it clears or you silence it:
+
+<img src="docs/banner.png" width="600" alt="Red banner: Draining while plugged in, with Silence and Snooze buttons">
+
 ## Why I built this
 
 My new MacBook Pro M5 Max was chewing through its battery while it was plugged in.
@@ -15,6 +26,18 @@ macOS does not warn you when this happens, and the battery numbers it reports ar
 So I built Power Watch. It reads the Mac's power sensors once a second and shows three numbers: what the charger is giving, what the Mac is using, and what is going into or out of the battery. The moment the battery starts draining while plugged in, it tells you, loudly.
 
 If you push your MacBook hard, I hope it helps you too. Grab the disk image from the [latest release](https://github.com/jk-ca-sudo/power-watch/releases/latest) and follow the "Read me first" note inside.
+
+## More screens
+
+Every setting is one tap away, in tabs across the top of the panel.
+
+<p>
+  <img src="docs/alerts.png" width="262" align="top" alt="The Alerts tab: a card per rule with its switch, trip point and delay">
+  <img src="docs/sounds.png" width="262" align="top" alt="The Sounds tab: alarm sound, repeat time, banner, speech and volume options">
+  <img src="docs/display.png" width="262" align="top" alt="The Display tab: text size, menu bar reading, refresh rate and adapter rating">
+</p>
+
+Alerts, Sounds and Display. Text comes in Compact, Normal and Comfortable sizes.
 
 ## For developers
 

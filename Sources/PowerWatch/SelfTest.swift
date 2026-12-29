@@ -103,8 +103,10 @@ import SwiftUI
 @MainActor func renderPreviews(to dir: String) {
     let settings = Settings()
     settings.persist = false
+    settings.data = SettingsData()   // show the defaults, not the owner's own choices
     let monitor = Monitor(settings: settings)
-    for _ in 0..<12 { monitor.tick(); Thread.sleep(forTimeInterval: 0.25) }
+    // Half a minute of real readings, so the chart has something to show.
+    for _ in 0..<60 { monitor.tick(); Thread.sleep(forTimeInterval: 0.5) }
     func save<V: View>(_ v: V, _ name: String) {
         let r = ImageRenderer(content: v.background(Color(nsColor: .windowBackgroundColor)))
         r.scale = 2
@@ -121,7 +123,7 @@ import SwiftUI
     }
     settings.data.density = .normal
     monitor.runDrill(seconds: 60)
-    for _ in 0..<28 { monitor.tick(); Thread.sleep(forTimeInterval: 0.25) }
+    for _ in 0..<26 { monitor.tick(); Thread.sleep(forTimeInterval: 0.5) }
     save(RootView(monitor: monitor, settings: settings, quit: {}, tab: .now, flat: true), "now-alarm.png")
     save(OverlayView(monitor: monitor), "banner.png")
 }
