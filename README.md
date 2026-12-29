@@ -5,13 +5,18 @@ adapter, the watts the Mac is using, and the watts going into or out of the batt
 alarm when the battery drains while plugged in.
 
 <p>
-  <img src="docs/now.png" width="390" alt="The Now tab: adapter input, system load, battery flow, adapter use and a live chart">
-  <img src="docs/alarm.png" width="390" alt="The Now tab during a drain: battery out 25 W, adapter at 100 percent, two alerts showing">
+  <img src="docs/now-light.png" width="390" alt="The Now tab in light mode: adapter input, system load, battery flow, adapter use and a live chart">
+  <img src="docs/now-dark.png" width="390" alt="The same Now tab in dark mode">
 </p>
 
-Left: an ordinary moment. Right: the adapter is overwhelmed and the battery is draining (shown here with the built-in drill).
+An ordinary moment, in light mode and dark mode. Power Watch follows your Mac's appearance.
 
-When that happens, this banner takes over the top of the screen and an alarm repeats until it clears or you silence it:
+<p>
+  <img src="docs/alarm-light.png" width="390" alt="The Now tab during a drain, light mode: battery out 25 W, adapter at 100 percent, two alerts showing">
+  <img src="docs/alarm-dark.png" width="390" alt="The same drain in dark mode">
+</p>
+
+The adapter is overwhelmed and the battery is draining (shown here with the built-in drill). When that happens, this banner takes over the top of the screen and an alarm repeats until it clears or you silence it:
 
 <img src="docs/banner.png" width="600" alt="Red banner: Draining while plugged in, with Silence and Snooze buttons">
 
@@ -31,10 +36,20 @@ If you push your MacBook hard, I hope it helps you too. Grab the disk image from
 
 Every setting is one tap away, in tabs across the top of the panel.
 
+**Light**
+
 <p>
-  <img src="docs/alerts.png" width="262" align="top" alt="The Alerts tab: a card per rule with its switch, trip point and delay">
-  <img src="docs/sounds.png" width="262" align="top" alt="The Sounds tab: alarm sound, repeat time, banner, speech and volume options">
-  <img src="docs/display.png" width="262" align="top" alt="The Display tab: text size, menu bar reading, refresh rate and adapter rating">
+  <img src="docs/alerts-light.png" width="262" align="top" alt="The Alerts tab in light mode: a card per rule with its switch, trip point and delay">
+  <img src="docs/sounds-light.png" width="262" align="top" alt="The Sounds tab in light mode: alarm sound, repeat time, banner, speech and volume options">
+  <img src="docs/display-light.png" width="262" align="top" alt="The Display tab in light mode: text size, menu bar reading, refresh rate and adapter rating">
+</p>
+
+**Dark**
+
+<p>
+  <img src="docs/alerts-dark.png" width="262" align="top" alt="The Alerts tab in dark mode">
+  <img src="docs/sounds-dark.png" width="262" align="top" alt="The Sounds tab in dark mode">
+  <img src="docs/display-dark.png" width="262" align="top" alt="The Display tab in dark mode">
 </p>
 
 Alerts, Sounds and Display. Text comes in Compact, Normal and Comfortable sizes.
