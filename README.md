@@ -4,6 +4,20 @@ Menu bar app for MacBooks (built and tested on a MacBook Pro M5 Max). Shows, onc
 adapter, the watts the Mac is using, and the watts going into or out of the battery. Sounds an
 alarm when the battery drains while plugged in.
 
+## Why I built this
+
+My new MacBook Pro M5 Max was chewing through its battery while it was plugged in.
+
+I had several Claude sessions going at once, plus heavy Python test runs and builds. Together they pulled more power than the charger could deliver, so the battery quietly made up the difference.
+
+macOS does not warn you when this happens, and the battery numbers it reports are 20 to 30 seconds old.
+
+So I built Power Watch. It reads the Mac's power sensors once a second and shows three numbers: what the charger is giving, what the Mac is using, and what is going into or out of the battery. The moment the battery starts draining while plugged in, it tells you, loudly.
+
+If you push your MacBook hard, I hope it helps you too. Grab the disk image from the [latest release](https://github.com/jk-ca-sudo/power-watch/releases/latest) and follow the "Read me first" note inside.
+
+## For developers
+
 - Build and test: `./build.sh` (runs the self-test). Install and start: `./build.sh --install`.
 - Package for sharing: `./package.sh` makes `dist/PowerWatch-<version>.dmg` (universal, ad-hoc signed, not notarized; see `INSTALL.txt`).
 - Installed copy: `/Applications/Power Watch.app`. Settings live in the `local.powerwatch` defaults.
