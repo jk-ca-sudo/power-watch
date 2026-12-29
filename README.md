@@ -25,3 +25,7 @@ has shown; a rating can also be entered in Settings or with `--set-adapter-ratin
 `--sample N` print N readings · `--probe` raw sensor values · `--selftest` · `--drill` start with
 a 25 s simulated drain · `--silent` no sound · `--open` open the panel · `--login-item on|off` ·
 `--render DIR` draw the dashboard and banner to PNG files.
+
+## License
+
+MIT. See `LICENSE`.
