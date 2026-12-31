@@ -66,7 +66,7 @@ Alerts, Sounds and Display. Text comes in Compact, Normal and Comfortable sizes.
 ## Where the numbers come from
 
 The System Management Controller, read directly (no admin rights): `PDTR` adapter input,
-`PSTR` system load, `B0AP` battery power, `VD0R`/`ID0R` input volts and amps, `BUIC` charge,
+`B0AP` battery power, system load worked out as input minus battery flow (the `PSTR` reading runs a second late; desktops and Intel Macs still use it), `VD0R`/`ID0R` input volts and amps, `BUIC` charge,
 `B0AT` battery temperature. The usual AppleSmartBattery values refresh only every 20 to 30
 seconds, which is why other tools lag.
 

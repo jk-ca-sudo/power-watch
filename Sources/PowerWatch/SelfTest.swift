@@ -75,6 +75,14 @@ func runSelfTest() -> Bool {
     let old = (try? JSONDecoder().decode(SettingsData.self, from: Data("{\"refreshInterval\":1}".utf8))) ?? buf
     check("buffer: settings saved by an older version load with the buffer off", !old.bufferEnabled && old.bufferFloor == 80)
 
+    // 5c. Load is worked out from the same second's adapter and battery readings.
+    #if arch(arm64)
+    check("load: adapter in less battery charging", PowerReader.alignedLoad(reported: 40, inputW: 100, batteryW: 30, hasBattery: true) == 70)
+    check("load: adapter in plus battery draining", PowerReader.alignedLoad(reported: 40, inputW: 87, batteryW: -25, hasBattery: true) == 112)
+    check("load: on battery alone", PowerReader.alignedLoad(reported: 40, inputW: 0, batteryW: -33, hasBattery: true) == 33)
+    #endif
+    check("load: a desktop keeps the reported figure", PowerReader.alignedLoad(reported: 40, inputW: 0, batteryW: 0, hasBattery: false) == 40)
+
     // 6. Weak adapter.
     e = AlertEngine(); all = []
     for i in 0..<25 { all += e.evaluate(sample(Double(i), input: 50, load: 40, rated: 60), settings: cfg) }
