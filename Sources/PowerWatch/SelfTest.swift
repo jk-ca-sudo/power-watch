@@ -151,6 +151,7 @@ import SwiftUI
     for d in Density.allCases {
         settings.data.density = d
         for tab in Tab.allCases where d == .normal || tab == .now || tab == .alerts {
+            settings.data.bufferEnabled = tab == .alerts   // show the buffer card opened up
             save(RootView(monitor: monitor, settings: settings, quit: {}, tab: tab, flat: true), "\(tab.rawValue)-\(d.rawValue).png")
             if d == .normal {
                 save(RootView(monitor: monitor, settings: settings, quit: {}, tab: tab, flat: true), "\(tab.rawValue)-\(d.rawValue)-dark.png", dark: true)

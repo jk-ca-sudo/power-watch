@@ -39,7 +39,7 @@ Every setting is one tap away, in tabs across the top of the panel.
 **Light**
 
 <p>
-  <img src="docs/alerts-light.png" width="262" align="top" alt="The Alerts tab in light mode: a card per rule with its switch, trip point and delay">
+  <img src="docs/alerts-light.png" width="262" align="top" alt="The Alerts tab in light mode: the Battery buffer card switched on, then a card per rule with its switch, trip point and delay">
   <img src="docs/sounds-light.png" width="262" align="top" alt="The Sounds tab in light mode: alarm sound, repeat time, banner, speech and volume options">
   <img src="docs/display-light.png" width="262" align="top" alt="The Display tab in light mode: text size, menu bar reading, refresh rate and adapter rating">
 </p>
