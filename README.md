@@ -54,6 +54,8 @@ Every setting is one tap away, in tabs across the top of the panel.
 
 Alerts, Sounds and Display. Text comes in Compact, Normal and Comfortable sizes.
 
+**Battery buffer** (new in 1.2.0, off by default): under heavy load a Mac on its adapter dips into the battery for short peaks. Turn the buffer on at the top of the Alerts tab and the two drain alerts stay quiet while the charge is above the level you pick (80% to start). At that level or lower they work as usual, and the panel and menu bar still show the drain.
+
 ## For developers
 
 - Build and test: `./build.sh` (runs the self-test). Install and start: `./build.sh --install`.

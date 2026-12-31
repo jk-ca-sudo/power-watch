@@ -59,7 +59,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
             case .inputAndSystem: text = "\(w(s.inputW)) › \(w(s.systemW))"
             case .percentOfAdapter: text = "\(Int((s.adapterUse * 100).rounded()))%"
             }
-            if draining && mode != .battery { text += " −" + w(-s.batteryW) }
+            if (draining || monitor.usingBuffer) && mode != .battery { text += " −" + w(-s.batteryW) }
         }
 
         let sounding = !monitor.soundingAlarms.isEmpty

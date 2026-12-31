@@ -75,6 +75,8 @@ final class Monitor: ObservableObject {
         s.inputW = s.ratedW
         s.systemW = s.ratedW + 22
         s.batteryW = -25
+        // With the battery buffer on, the drill pretends the charge has reached the floor, so the alarm still sounds.
+        if settings.data.inBuffer(s.percent) { s.percent = settings.data.bufferFloor }
         s.inputV = 28; s.inputA = s.ratedW / 28
         s.contractW = s.ratedW; s.contractV = 28
     }

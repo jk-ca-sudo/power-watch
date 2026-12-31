@@ -52,6 +52,29 @@ func runSelfTest() -> Bool {
     for i in 0..<10 { all += e.evaluate(sample(Double(i), batt: -1, pct: 90 - Double(i) * 0.5), settings: cfg) }
     check("falling charge on adapter fires", fired(all).contains(.batteryFallingOnAC))
 
+    // 5b. Battery buffer: both drain alerts stay quiet above the floor and work at or below it.
+    var buf = SettingsData(); buf.bufferEnabled = true; buf.bufferFloor = 80
+    e = AlertEngine(); all = []
+    for i in 0..<60 { all += e.evaluate(sample(Double(i), input: 140, load: 165, batt: -25, pct: 100 - Double(i) * 0.3), settings: buf) }
+    check("buffer: no drain alert from 100% down to 82%", !fired(all).contains(.drainOnAC) && !fired(all).contains(.batteryFallingOnAC))
+    for i in 60..<63 { all += e.evaluate(sample(Double(i), input: 140, load: 165, batt: -25, pct: 81), settings: buf) }
+    check("buffer: still quiet at 81%", fired(all).filter { $0 == .drainOnAC || $0 == .batteryFallingOnAC }.isEmpty)
+    all = []
+    all += e.evaluate(sample(63, input: 140, load: 165, batt: -25, pct: 80), settings: buf)
+    check("buffer: falling-charge alert fires on reaching 80%", fired(all).contains(.batteryFallingOnAC))
+    check("buffer: watt drain alert waits for its own delay at 80%", !fired(all).contains(.drainOnAC))
+    for i in 64..<70 { all += e.evaluate(sample(Double(i), input: 140, load: 165, batt: -25, pct: 80), settings: buf) }
+    check("buffer: watt drain alert fires at 80% after its delay", fired(all).contains(.drainOnAC))
+    var back: [AlertEvent] = []
+    for i in 70..<80 { back += e.evaluate(sample(Double(i), batt: 20, pct: 81), settings: buf) }
+    check("buffer: both clear once the charge is back above the floor", resolved(back).contains(.drainOnAC) && resolved(back).contains(.batteryFallingOnAC) && e.active.isEmpty)
+    e = AlertEngine(); all = []
+    for i in 0..<20 { all += e.evaluate(sample(Double(i), input: 140, load: 165, batt: -25, pct: 70), settings: buf) }
+    check("buffer: a drain that starts below the floor alarms as before", fired(all).contains(.drainOnAC))
+    check("buffer: off by default", !SettingsData().bufferEnabled && !SettingsData().inBuffer(100))
+    let old = (try? JSONDecoder().decode(SettingsData.self, from: Data("{\"refreshInterval\":1}".utf8))) ?? buf
+    check("buffer: settings saved by an older version load with the buffer off", !old.bufferEnabled && old.bufferFloor == 80)
+
     // 6. Weak adapter.
     e = AlertEngine(); all = []
     for i in 0..<25 { all += e.evaluate(sample(Double(i), input: 50, load: 40, rated: 60), settings: cfg) }

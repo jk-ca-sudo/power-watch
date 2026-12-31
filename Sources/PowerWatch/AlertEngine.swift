@@ -24,6 +24,8 @@ final class AlertEngine {
     private var states: [RuleID: State] = [:]
     private var peakPercentOnAC: Double?
     private var first = true
+    /// The charge is above the owner's battery buffer floor, so the drain alerts stay quiet.
+    private var inBuffer = false
     /// A condition must stay false this long before an alert clears (stops flapping).
     var clearHold: TimeInterval = 4
 
@@ -36,6 +38,7 @@ final class AlertEngine {
     func evaluate(_ s: Sample, settings: SettingsData) -> [AlertEvent] {
         let now = s.time
         var events: [AlertEvent] = []
+        inBuffer = settings.inBuffer(s.percent)
 
         if s.onAC {
             peakPercentOnAC = max(peakPercentOnAC ?? s.percent, s.percent)
@@ -84,11 +87,11 @@ final class AlertEngine {
         switch id {
         case .drainOnAC:
             let drain = -s.batteryW
-            return (s.onAC && drain >= cfg.threshold,
+            return (s.onAC && drain >= cfg.threshold && !inBuffer,
                     "Battery is draining \(String(format: "%.1f", drain)) W while plugged in. Adapter gives \(w(s.inputW)), the Mac needs \(w(s.systemW)).")
         case .batteryFallingOnAC:
             let drop = (peakPercentOnAC ?? s.percent) - s.percent
-            return (s.onAC && drop >= cfg.threshold,
+            return (s.onAC && drop >= cfg.threshold && !inBuffer,
                     "Battery has fallen \(Int(drop)) points to \(Int(s.percent))% while plugged in.")
         case .weakAdapter:
             return (s.onAC && s.ratedW > 0 && s.ratedW < cfg.threshold,

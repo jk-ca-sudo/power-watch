@@ -16,16 +16,20 @@ extension Monitor {
     var health: Health {
         if hasAlarm || isDraining { return .bad }
         if !latest.onAC { return .battery }
-        if !active.isEmpty { return .warn }
+        if !active.isEmpty || usingBuffer { return .warn }
         return .good
     }
     /// A real drain, by the owner's own threshold. A fraction of a watt trickling out of a full battery is normal.
-    var isDraining: Bool {
+    var isDraining: Bool { overDrainLine && !settings.data.inBuffer(latest.percent) }
+    /// The same drain, while the charge is still above the owner's battery buffer floor: shown, not alarmed.
+    var usingBuffer: Bool { overDrainLine && settings.data.inBuffer(latest.percent) }
+    private var overDrainLine: Bool {
         latest.drainingOnAC && -latest.batteryW >= max(1, settings.data.rule(.drainOnAC).threshold)
     }
     var headline: String {
         let s = latest
         if isDraining { return "Draining battery while plugged in" }
+        if usingBuffer { return "Battery is covering a peak (quiet above \(Int(settings.data.bufferFloor))%)" }
         if !s.onAC { return "On battery" }
         if s.batteryW > 0.5 { return "Adapter is keeping up and charging" }
         return "Adapter is keeping up"
@@ -460,8 +464,34 @@ struct AlertsTab: View {
         VStack(alignment: .leading, spacing: ui.s(8)) {
             Text("Notify is one banner and a sound. Alarm puts a red banner on screen and repeats until it clears.")
                 .font(ui.font(11.5)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            BufferCard(settings: settings)
             ForEach(RuleInfo.all, id: \.id) { RuleCard(info: $0, settings: settings) }
             HStack { Spacer(); PillButton(title: "Restore default alerts", icon: "arrow.counterclockwise") { withAnimation { settings.resetRules() } } }
+        }
+    }
+}
+
+/// The battery buffer: lets the battery cover peaks on the adapter without a drain alert, down to a floor.
+struct BufferCard: View {
+    @Environment(\.ui) var ui
+    @ObservedObject var settings: Settings
+
+    var body: some View {
+        let on = settings.data.bufferEnabled
+        Card {
+            HStack(spacing: ui.s(8)) {
+                Text("Battery buffer").font(ui.font(13.5, .semibold)).foregroundStyle(on ? Color.primary : Color.secondary)
+                Spacer(minLength: 2)
+                Toggle(isOn: Binding(get: { on }, set: { v in withAnimation(.snappy(duration: 0.22)) { settings.data.bufferEnabled = v } })) { EmptyView() }
+                    .toggleStyle(SwitchStyle()).fixedSize()
+                    .accessibilityLabel("Battery buffer")
+            }
+            if on {
+                Text("Under heavy load a Mac on its adapter dips into the battery for short peaks. While the charge stays above this level, the two drain alerts below stay quiet. At this level or lower they work as usual.")
+                    .font(ui.font(11)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                StepField(label: "Stay quiet above", value: $settings.data.bufferFloor, range: 20...99, step: { _ in 1 },
+                          text: { "\(Int($0)) %" })
+            }
         }
     }
 }
